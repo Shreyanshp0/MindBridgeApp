@@ -8,12 +8,16 @@ import com.example.mindbridgeapp.core.sync.SyncRepository
 import com.example.mindbridgeapp.data.local.dao.JournalDao
 import com.example.mindbridgeapp.data.local.entity.JournalEntryEntity
 import com.example.mindbridgeapp.feature.auth.domain.usecase.ObserveAuthSessionUseCase
+import com.example.mindbridgeapp.feature.chatbot.data.remote.AIApiService
+import com.example.mindbridgeapp.feature.chatbot.data.remote.SummarizeRequest
 import com.example.mindbridgeapp.feature.mood.domain.model.MoodType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -26,14 +30,35 @@ import kotlinx.serialization.json.Json
 import java.util.UUID
 import javax.inject.Inject
 
+data class ReflectionUiState(
+    val reflection: String? = null,
+    val prompts: List<String> = emptyList(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
+)
+
+data class SummaryUiState(
+    val summary: String? = null,
+    val keyPoints: List<String> = emptyList(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ExamJournalViewModel @Inject constructor(
     private val observeAuthSessionUseCase: ObserveAuthSessionUseCase,
     private val journalDao: JournalDao,
     private val syncRepository: SyncRepository,
+    private val aiApiService: AIApiService,
     private val json: Json
 ) : ViewModel() {
+
+    private val _reflectionState = MutableStateFlow(ReflectionUiState())
+    val reflectionState: StateFlow<ReflectionUiState> = _reflectionState.asStateFlow()
+
+    private val _summaryState = MutableStateFlow(SummaryUiState())
+    val summaryState: StateFlow<SummaryUiState> = _summaryState.asStateFlow()
 
     val entries: StateFlow<List<ExamJournalEntryUi>> = observeAuthSessionUseCase()
         .flatMapLatest { session ->
@@ -55,6 +80,68 @@ class ExamJournalViewModel @Inject constructor(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun fetchJournalReflection(journalId: String) {
+        viewModelScope.launch {
+            _reflectionState.value = ReflectionUiState(isLoading = true)
+            try {
+                val res = aiApiService.getJournalReflection(journalId)
+                if (res.isSuccessful && res.body() != null) {
+                    val body = res.body()!!
+                    _reflectionState.value = ReflectionUiState(
+                        reflection = body.reflection,
+                        prompts = body.prompts,
+                        isLoading = false
+                    )
+                } else {
+                    _reflectionState.value = ReflectionUiState(
+                        isLoading = false,
+                        errorMessage = "Failed to load reflection (HTTP ${res.code()})."
+                    )
+                }
+            } catch (e: Exception) {
+                _reflectionState.value = ReflectionUiState(
+                    isLoading = false,
+                    errorMessage = e.message ?: "Network error loading reflection."
+                )
+            }
+        }
+    }
+
+    fun clearReflection() {
+        _reflectionState.value = ReflectionUiState()
+    }
+
+    fun summarizeJournal(text: String) {
+        viewModelScope.launch {
+            _summaryState.value = SummaryUiState(isLoading = true)
+            try {
+                val res = aiApiService.summarizeText(SummarizeRequest(text = text, type = "JOURNAL"))
+                if (res.isSuccessful && res.body() != null) {
+                    val body = res.body()!!
+                    _summaryState.value = SummaryUiState(
+                        summary = body.summary,
+                        keyPoints = body.keyPoints,
+                        isLoading = false
+                    )
+                } else {
+                    _summaryState.value = SummaryUiState(
+                        isLoading = false,
+                        errorMessage = "Failed to generate summary (HTTP ${res.code()})."
+                    )
+                }
+            } catch (e: Exception) {
+                _summaryState.value = SummaryUiState(
+                    isLoading = false,
+                    errorMessage = e.message ?: "Network error generating summary."
+                )
+            }
+        }
+    }
+
+    fun clearSummary() {
+        _summaryState.value = SummaryUiState()
+    }
 
     fun saveEntry(
         existingId: String?,

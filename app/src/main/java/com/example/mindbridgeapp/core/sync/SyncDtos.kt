@@ -91,6 +91,8 @@ data class RemoteStudyTaskDto(
 @Serializable
 data class SyncPullResponse(
     val serverTimestamp: Long = System.currentTimeMillis(),
+    val hasMore: Boolean = false,
+    val nextSince: Long? = null,
     val moods: List<RemoteMoodDto> = emptyList(),
     val journals: List<RemoteJournalDto> = emptyList(),
     val studyTasks: List<RemoteStudyTaskDto> = emptyList()

@@ -349,7 +349,7 @@ fun ProfileScreen(
                     CalmWeekCard {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
-                                text = "Need immediate crisis support? Call or text 988 (Suicide & Crisis Lifeline) or text HOME to 741741.",
+                                text = "Need immediate crisis support? Reach out to your local emergency services or mental health helpline.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

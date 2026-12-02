@@ -1,5 +1,6 @@
 package com.example.mindbridgeapp.core.di
 
+import com.example.mindbridgeapp.BuildConfig
 import com.example.mindbridgeapp.core.sync.SyncApiService
 import com.example.mindbridgeapp.feature.auth.data.datasource.SecureTokenStorage
 import com.example.mindbridgeapp.feature.auth.data.remote.AuthApiService
@@ -10,7 +11,6 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -35,11 +35,12 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        secureTokenStorage: SecureTokenStorage
+        secureTokenStorage: SecureTokenStorage,
+        tokenAuthenticator: TokenAuthenticator
     ): OkHttpClient {
         val authInterceptor = Interceptor { chain ->
-            val token = runBlocking { secureTokenStorage.getToken() }
-            val request = if (!token.isNullOrBlank() && token != "offline_local_session") {
+            val token = secureTokenStorage.getTokenSync()
+            val request = if (!token.isNullOrBlank() && token != SecureTokenStorage.OFFLINE_LOCAL_SESSION) {
                 chain.request().newBuilder()
                     .addHeader("Authorization", "Bearer $token")
                     .build()
@@ -51,12 +52,13 @@ object NetworkModule {
 
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
+            .authenticator(tokenAuthenticator)
             .addInterceptor(HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BASIC
             })
-            .connectTimeout(45, TimeUnit.SECONDS)
-            .readTimeout(90, TimeUnit.SECONDS)
-            .writeTimeout(45, TimeUnit.SECONDS)
+            .connectTimeout(BuildConfig.HTTP_CONNECT_TIMEOUT_SEC, TimeUnit.SECONDS)
+            .readTimeout(BuildConfig.HTTP_READ_TIMEOUT_SEC, TimeUnit.SECONDS)
+            .writeTimeout(BuildConfig.HTTP_WRITE_TIMEOUT_SEC, TimeUnit.SECONDS)
             .build()
     }
 
@@ -68,7 +70,7 @@ object NetworkModule {
     ): Retrofit {
         val contentType = "application/json".toMediaType()
         return Retrofit.Builder()
-            .baseUrl("https://mindbridgeappbackend.onrender.com/")
+            .baseUrl(BuildConfig.API_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()
@@ -93,4 +95,9 @@ object NetworkModule {
     @Singleton
     fun provideAuthApiService(retrofit: Retrofit): AuthApiService =
         retrofit.create(AuthApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideVoiceApiService(retrofit: Retrofit): com.example.mindbridgeapp.feature.voice.data.VoiceApiService =
+        retrofit.create(com.example.mindbridgeapp.feature.voice.data.VoiceApiService::class.java)
 }

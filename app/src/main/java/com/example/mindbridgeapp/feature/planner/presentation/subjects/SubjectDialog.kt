@@ -88,7 +88,7 @@ fun SubjectDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     subjectColorOptions.forEach { hexColor ->
-                        val color = parseHexColor(hexColor)
+                        val color = parseHexColor(hexColor, fallback = MaterialTheme.colorScheme.primary)
                         val isSelected = selectedColor == hexColor
 
                         Box(
@@ -129,11 +129,11 @@ fun SubjectDialog(
     )
 }
 
-fun parseHexColor(hex: String): Color {
+fun parseHexColor(hex: String, fallback: Color = com.example.mindbridgeapp.core.designsystem.color.ColorTokens.PrimaryLight): Color {
     return try {
         val colorInt = android.graphics.Color.parseColor(hex)
         Color(colorInt)
     } catch (_: Exception) {
-        Color(0xFF8B7CF6)
+        fallback
     }
 }

@@ -13,7 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthLocalDataSource @Inject constructor(
+open class AuthLocalDataSource @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val secureTokenStorage: SecureTokenStorage
 ) {

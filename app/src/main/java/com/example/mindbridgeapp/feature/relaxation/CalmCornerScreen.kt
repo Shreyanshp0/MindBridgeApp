@@ -46,7 +46,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -150,7 +152,7 @@ fun CalmCornerScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedActivity by remember { mutableStateOf(CalmActivity.BREATHING) }
+    var selectedActivity by rememberSaveable { mutableStateOf(CalmActivity.BREATHING) }
 
     Scaffold(
         topBar = {
@@ -249,26 +251,27 @@ fun CalmCornerScreen(
 
 @Composable
 private fun GuidedBreathingSection() {
-    var totalSeconds by remember { mutableIntStateOf(120) }
-    var holdSeconds by remember { mutableIntStateOf(4) }
-    var hasStarted by remember { mutableStateOf(false) }
-    var isRunning by remember { mutableStateOf(false) }
-    var isFinished by remember { mutableStateOf(false) }
-    var elapsedMillis by remember { mutableLongStateOf(0L) }
+    var totalSeconds by rememberSaveable { mutableIntStateOf(120) }
+    var holdSeconds by rememberSaveable { mutableIntStateOf(4) }
+    var hasStarted by rememberSaveable { mutableStateOf(false) }
+    var isRunning by rememberSaveable { mutableStateOf(false) }
+    var isFinished by rememberSaveable { mutableStateOf(false) }
+    var elapsedMillis by rememberSaveable { mutableLongStateOf(0L) }
 
     LaunchedEffect(isRunning, totalSeconds, holdSeconds) {
         if (!isRunning) return@LaunchedEffect
-        var lastTick = System.currentTimeMillis()
+        var lastTimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
         while (isRunning) {
-            delay(40L)
-            val now = System.currentTimeMillis()
-            val delta = (now - lastTick).coerceIn(0L, 250L)
-            lastTick = now
-            elapsedMillis += delta
-            if (elapsedMillis >= totalSeconds * 1000L) {
-                elapsedMillis = totalSeconds * 1000L
-                isRunning = false
-                isFinished = true
+            withFrameNanos { _ ->
+                val nowNanos = android.os.SystemClock.elapsedRealtimeNanos()
+                val deltaMillis = ((nowNanos - lastTimeNanos) / 1_000_000L).coerceIn(0L, 250L)
+                lastTimeNanos = nowNanos
+                elapsedMillis += deltaMillis
+                if (elapsedMillis >= totalSeconds * 1000L) {
+                    elapsedMillis = totalSeconds * 1000L
+                    isRunning = false
+                    isFinished = true
+                }
             }
         }
     }
@@ -463,8 +466,8 @@ private fun GroundingSection() {
         "2 Things You Can Smell" to "Notice two scents in the air, or recall a calm scent you enjoy.",
         "1 Thing You Can Taste" to "Notice one taste, or take a slow sip of water."
     )
-    var stepIndex by remember { mutableIntStateOf(0) }
-    var completed by remember { mutableStateOf(false) }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    var completed by rememberSaveable { mutableStateOf(false) }
 
     CalmWeekCard {
         if (completed) {
@@ -551,8 +554,8 @@ private fun MuscleRelaxationSection() {
         "Face & Jaw" to "Unclench your jaw, soften your forehead, and take one slow breath.",
         "Legs & Feet" to "Press your feet firmly into the floor for 5 seconds, then relax them."
     )
-    var stepIndex by remember { mutableIntStateOf(0) }
-    var completed by remember { mutableStateOf(false) }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    var completed by rememberSaveable { mutableStateOf(false) }
 
     CalmWeekCard {
         if (completed) {

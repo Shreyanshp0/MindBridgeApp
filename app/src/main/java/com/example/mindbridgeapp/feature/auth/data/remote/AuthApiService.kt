@@ -43,6 +43,17 @@ data class ResetPasswordResponseDto(
     val success: Boolean = true
 )
 
+@Serializable
+data class TokenRefreshRequest(
+    val refreshToken: String? = null
+)
+
+@Serializable
+data class TokenRefreshResponse(
+    val token: String,
+    val user: AuthUserDto? = null
+)
+
 interface AuthApiService {
     @POST("api/v1/auth/login")
     suspend fun login(@Body request: LoginRequestDto): Response<AuthResponseDto>
@@ -52,4 +63,7 @@ interface AuthApiService {
 
     @POST("api/v1/auth/reset-password")
     suspend fun requestPasswordReset(@Body request: ResetPasswordRequestDto): Response<ResetPasswordResponseDto>
+
+    @POST("api/v1/auth/refresh")
+    suspend fun refresh(): Response<TokenRefreshResponse>
 }

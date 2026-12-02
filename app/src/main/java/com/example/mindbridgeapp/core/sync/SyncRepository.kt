@@ -113,7 +113,10 @@ class SyncRepository @Inject constructor(
                     )
                     val pushRes = syncApiService.push(pushReq)
                     if (pushRes.isSuccessful && pushRes.body() != null) {
-                        val body = pushRes.body()!!
+                        val body = pushRes.body() ?: run {
+                            pending.forEach { pendingSyncDao.markFailed(it.id, "HTTP ${pushRes.code()}") }
+                            return@withContext false
+                        }
                         if (body.syncedIds.isNotEmpty()) {
                             pendingSyncDao.markSynced(body.syncedIds)
                         }
@@ -129,17 +132,27 @@ class SyncRepository @Inject constructor(
                 }
 
                 // 2. Pull remote delta since last sync (timestamp-based conflict reconciliation)
-                val lastSynced = dataStore.data.first()[KEY_LAST_SYNCED_AT] ?: 0L
-                val pullRes = syncApiService.pull(lastSynced)
-                if (pullRes.isSuccessful && pullRes.body() != null) {
-                    val delta = pullRes.body()!!
-                    reconcilePull(userId, delta)
-                    dataStore.edit { it[KEY_LAST_SYNCED_AT] = delta.serverTimestamp }
-                    pendingSyncDao.pruneSynced(System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000L)
-                    true
-                } else {
-                    false
+                var currentSince = dataStore.data.first()[KEY_LAST_SYNCED_AT] ?: 0L
+                var hasMore = true
+                var pullSuccess = true
+
+                while (hasMore) {
+                    val pullRes = syncApiService.pull(currentSince)
+                    if (pullRes.isSuccessful && pullRes.body() != null) {
+                        val delta = pullRes.body() ?: run { pullSuccess = false; break }
+                        reconcilePull(userId, delta)
+                        dataStore.edit { it[KEY_LAST_SYNCED_AT] = delta.serverTimestamp }
+                        pendingSyncDao.pruneSynced(System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000L)
+                        hasMore = delta.hasMore && delta.nextSince != null && delta.nextSince > currentSince
+                        if (delta.nextSince != null) {
+                            currentSince = delta.nextSince
+                        }
+                    } else {
+                        pullSuccess = false
+                        hasMore = false
+                    }
                 }
+                pullSuccess
             } catch (_: Throwable) {
                 false
             } finally {

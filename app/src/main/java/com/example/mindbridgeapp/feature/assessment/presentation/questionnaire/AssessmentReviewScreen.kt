@@ -131,7 +131,7 @@ fun AssessmentReviewScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                itemsIndexed(questions) { index, question ->
+                itemsIndexed(questions, key = { _, question -> question.id }) { index, question ->
                     val selectedScore = answers[question.id]
                     val optionLabel = question.options.find { it.score == selectedScore }?.label ?: "Not Answered"
 

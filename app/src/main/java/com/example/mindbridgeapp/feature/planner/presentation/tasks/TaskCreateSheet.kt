@@ -38,6 +38,8 @@ import com.example.mindbridgeapp.feature.planner.domain.model.StudyTask
 import com.example.mindbridgeapp.feature.planner.domain.model.Subject
 import com.example.mindbridgeapp.feature.planner.domain.model.TaskPriority
 
+import com.example.mindbridgeapp.core.ui.bottomsheet.CalmWeekBottomSheet
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskCreateSheet(
@@ -67,7 +69,7 @@ fun TaskCreateSheet(
     var selectedPriority by remember { mutableStateOf(existingTask?.priority ?: TaskPriority.MEDIUM) }
     var titleError by remember { mutableStateOf<String?>(null) }
 
-    ModalBottomSheet(
+    CalmWeekBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         modifier = modifier
@@ -75,8 +77,7 @@ fun TaskCreateSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
@@ -192,7 +193,7 @@ fun TaskCreateSheet(
                             )
                             .border(
                                 width = 2.dp,
-                                color = if (isSelected) priority.color else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                                color = if (isSelected) priority.color else MaterialTheme.colorScheme.outlineVariant,
                                 shape = RoundedCornerShape(10.dp)
                             )
                             .clickable { selectedPriority = priority }
@@ -252,7 +253,7 @@ private fun SubjectChip(
             .background(if (isSelected) color.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 width = 1.dp,
-                color = if (isSelected) color else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                color = if (isSelected) color else MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(8.dp)
             )
             .clickable(onClick = onClick)

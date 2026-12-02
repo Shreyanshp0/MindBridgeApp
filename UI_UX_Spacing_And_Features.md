@@ -1,98 +1,74 @@
-# MindBridge App - UI/UX Spacing and Features Documentation
+# MindBridge App — UI/UX Spacing and Features Documentation
 
-This document outlines the core design system, spacing tokens, and an in-depth breakdown of the UI features, button interactions, and the User Experience (UX) flows across all feature modules in the MindBridge App.
+This document outlines the design system tokens, spacing conventions, layout rules, accessibility contrast standards, and feature breakdowns for the `MindBridgeApp`.
 
-## 1. Design System & UI Spacing
+---
 
-The app uses a bespoke, unified design system (`CalmWeek`) built on Jetpack Compose Material 3.
+## 1. Design System, Color Scheme & WCAG Compliance
+
+The app uses a unified design system (`CalmWeek`) built on Jetpack Compose Material 3.
+
+### Color Tokens & Accessibility
+- **WCAG AA Compliance:** `PrimaryLight` (`#5B49CD`) ensures an `onPrimary` contrast ratio ≥ 5.2 against white/light backgrounds. `TextSecondaryLight` (`#68657E`) achieves ≥ 4.5 contrast against background surfaces.
+- **M3 Color Scheme Completion:** Full definitions for `tertiary`, `outlineVariant`, `surfaceContainer*`, `surfaceTint`, `inverse*`, and `scrim` across both light and dark themes to prevent fallback glitches in Material 3 components (`NavigationBar`, `ModalBottomSheet`, `Card`, `DatePicker`).
+- **Subtle Borders:** Card and bottom sheet outlines use `MaterialTheme.colorScheme.outlineVariant` at full alpha for crisp visibility.
 
 ### Spacing Tokens (`CalmWeekSpacing`)
-Spacing across the application is strictly governed by the `CalmWeekSpacing` tokens to ensure consistency. Do not use hardcoded `dp` values outside of these established tokens:
-- **extraSmall (4.dp):** Used for minimal spacing, such as separating tight icon-and-text pairs or minor list items.
-- **small (8.dp):** Standard spacing between closely related elements (e.g., text fields and their immediate helper text).
-- **mediumSmall (12.dp):** Intermediate padding, often used inside smaller cards or input field paddings.
-- **medium (16.dp):** The standard screen edge padding and default gap between moderately related vertical elements.
-- **mediumLarge (20.dp):** Enhanced spacing for breathing room inside larger cards or bottom sheets.
-- **large (24.dp):** Prominent structural spacing, such as the outer padding of scrollable screen containers (e.g., used in `LoginScreen`).
-- **extraLarge (32.dp):** Used to separate major distinct UI blocks (e.g., spacing above the main CTA button).
-- **section (40.dp):** Separates entirely different conceptual sections on a single scrolling page.
-- **majorSection (48.dp):** The largest gap, used for top-level heroic spacing (e.g., between a hero image and the start of the content).
+Accessed via `MaterialTheme.spacing`:
+- **extraSmall (4.dp):** Tight icon/text pairings.
+- **small (8.dp):** Inline item gaps and helper text spacing.
+- **mediumSmall (12.dp):** Internal chip and compact card padding.
+- **medium (16.dp):** Standard screen edge padding and default container padding.
+- **mediumLarge (20.dp):** Card padding and bottom sheet internal gaps.
+- **large (24.dp):** Major section gaps and form header spacing.
+- **extraLarge (32.dp):** Hero spacing above primary CTA buttons.
+- **section (40.dp):** Top-level conceptual section divider.
+- **majorSection (48.dp):** Heroic header spacing.
 
-### Core Components
-- **Buttons:**
-  - `CalmWeekPrimaryButton`: Used for the primary Call-To-Action (CTA) on a screen.
-  - `CalmWeekSecondaryButton` & `CalmWeekOutlinedButton`: Used for secondary, less prominent actions.
-  - `CalmWeekIconButton`: Used for icon-only actions (e.g., in TopAppBars).
-- **Inputs:** `CalmWeekTextField`, `CalmWeekPasswordField`, `CalmWeekSearchField`, `CalmWeekMultilineTextField`.
-- **Feedback:** `CalmWeekLoadingIndicator`, `CalmWeekErrorState`, `SyncStatusBadge`.
+### Standardized Layout Rules
+1. **Screen horizontal padding:** `MaterialTheme.spacing.medium` (`16.dp`) everywhere.
+2. **Padding inside cards:** `MaterialTheme.spacing.medium` (`16.dp`).
+3. **Gap between sections:** `MaterialTheme.spacing.large` (`24.dp`).
 
 ---
 
-## 2. Feature Modules Breakdown
+## 2. Insets & System Bar Management
+
+- **Edge-to-Edge:** `enableEdgeToEdge()` initialized at root. `SideEffect` status bar overrides removed to avoid API 35+ conflicts.
+- **Single Window Insets Consumption:** The outer Scaffold in `CalmWeekNavHost` sets `contentWindowInsets = WindowInsets(0)` and applies `.consumeWindowInsets(innerPadding)`, preventing doubled status bar or navigation bar insets on inner screens.
+- **IME Handling:** Chat input bar uses `WindowInsets.ime.exclude(WindowInsets.navigationBars)` to dock directly above the keyboard without floating.
+
+---
+
+## 3. Core Features & Module Breakdown
 
 ### A. Auth Module (`feature/auth`)
-Handles user identity, onboarding, and secure credential storage.
-- **UI Features & Buttons:**
-  - **"Sign In" Button:** Validates the email/password fields. On success, either prompts the user to save credentials locally or immediately routes to Home.
-  - **"Forgot Password?" Text Button:** Navigates the user to the password recovery flow.
-  - **"Register" / "Next" Buttons:** Submits new user data to `RegisterUseCase`, driving the user through registration and onboarding.
-  - **"Save credentials" (Dialog):** Allows persisting the user's login locally for offline access or biometric prompt next time.
-- **UX Experience & Flows:**
-  - **Validation & Error Handling:** Real-time feedback is provided for invalid inputs (e.g., password complexity, malformed emails) to prevent frustrating form submissions. Server errors are surfaced smoothly using `CalmWeekErrorState` components.
-  - **Loading States:** `CalmWeekPrimaryButton` supports an intrinsic loading state (`isLoading`), ensuring users know their authentication request is in progress and preventing double-clicks.
-  - **Offline Resilience:** If credentials are saved, users can seamlessly bypass the login screen when offline, ensuring immediate access to local data.
+- **State Persistence:** Form fields use `rememberSaveable` to preserve user input across screen rotation, dark/light theme toggle, and process death.
+- **Spacing:** Clean vertical hierarchy using `spacing.extraLarge` top padding and `spacing.large` form gaps.
 
-### B. Home Module (`feature/home`)
-The central dashboard giving an overview of the user's daily status.
-- **UI Features & Buttons:**
-  - **Notifications / Profile Icons:** Opens respective settings and alerts from the Top App Bar.
-  - **Sync Status Badge:** Displays current offline/online sync state (hidden if fully online).
-  - **Start Study Session:** Triggered from today's planner tasks. Routes the user to the active focus timer.
-  - **Mood Check-in Button:** Opens the `MoodCheckInSheet` directly from the dashboard.
-- **UX Experience & Flows:**
-  - **Glanceability:** The dashboard is designed to provide maximum information (today's tasks, latest assessment, mood trends) without requiring scrolling, allowing the user to orient themselves instantly.
-  - **State Transparency:** The `SyncStatusBadge` gives the user peace of mind by transparently showing if their data is syncing or if they are in offline mode, managing expectations regarding data persistence.
-  - **Quick Actions:** High-frequency actions (like mood tracking) are surfaced top-level to drastically reduce friction.
+### B. Home Dashboard (`feature/home`)
+- **Glanceable Overview:** Displays today's study tasks, mood check-ins, and latest stress assessment.
+- **Strings Localization:** Time-of-day greetings powered by `res/values/strings.xml`.
 
-### C. Mood Module (`feature/mood`)
-Allows users to track their daily emotional well-being.
-- **UI Features & Buttons:**
-  - **Mood Option Selectors (Icons/Tiles):** Sets the core emotion (e.g., Happy, Stressed, Neutral).
-  - **Intensity Slider / Selector:** Fine-tunes the weight of the mood.
-  - **"Save Check-in" Button:** Submits the mood, intensity, and optional text notes to the local database, syncing it to the cloud when available.
-- **UX Experience & Flows:**
-  - **Frictionless Entry:** Uses a Bottom Sheet (`MoodCheckInSheet`) rather than a full-screen navigation route. This keeps the user in their current context (e.g., Home) and makes check-ins feel lightweight and non-disruptive.
-  - **Visual Resonance:** Mood selections trigger color and iconographic changes that visually reflect the chosen state, providing an empathetic UI response.
-  - **Immediate Feedback:** Upon saving, a `CalmWeekSuccessMessage` or immediate chart update reassures the user that their entry was recorded.
+### C. Planner & AI Study Planner (`feature/planner`)
+- **Lazy List Keys:** Date selectors use `key = { it }` and subject filters use `key = { it.id }` to prevent item flicker during reordering.
+- **Timezone Awareness:** Study plan generation sends `timezone = TimeZone.getDefault().id`.
+- **AI Summary:** Integrated "Summarize" action to generate AI summaries of study tasks.
 
-### D. Assessment Module (`feature/assessment`)
-Conducts psychological/wellness questionnaires.
-- **UI Features & Buttons:**
-  - **"Start / Submit Assessment" Buttons:** Drive the beginning and end of the questionnaire.
-  - **Option Buttons:** Selects an answer for the current question.
-  - **"Next" / "Previous" Buttons:** Navigates between questions.
-- **UX Experience & Flows:**
-  - **Guided Progress:** A clear progress indicator prevents survey fatigue by letting the user know exactly how many questions remain.
-  - **Forgiving Navigation:** Users can freely go back and change previous answers without losing state, ensuring accuracy and reducing anxiety about making mistakes.
-  - **Empathetic Results:** Final scores and recommendations are presented constructively, avoiding alarming language and focusing on actionable wellness steps rather than diagnoses.
+### D. Calm Corner (`feature/relaxation`)
+- **Frame-Synced Animation:** `GuidedBreathingSection` uses `withFrameNanos` and `SystemClock.elapsedRealtimeNanos()` for smooth 60fps frame-synced breathing cycles without wall-clock drift.
+- **State Preservation:** Activity selections and step indexes preserved via `rememberSaveable`.
 
-### E. Chatbot Module (`feature/chatbot`)
-An AI-powered assistant for students to discuss study plans or manage stress.
-- **UI Features & Buttons:**
-  - **Send Button:** Dispatches the user's text to the AI gateway.
-  - **Settings / History Icon Buttons:** Adjust AI personality/context or resume past chats.
-- **UX Experience & Flows:**
-  - **Conversational Continuity:** Retains context from previous messages to make interactions feel natural and continuous rather than transactional.
-  - **Latency Management:** Uses typing indicators (loading states) to communicate that the AI is processing, masking network or inference latency.
-  - **Context Switching:** Users can easily tune the AI’s focus via the Settings Sheet (e.g., switching from "Study Planner" to "Stress Relief") without needing to restart the app or jump screens.
+### E. AI Chat Companion (`feature/chatbot`)
+- **Country-Aware Crisis Safety:** Hardcoded US-only numbers replaced with `res/raw/crisis_resources.json` (keyed by `Locale.getDefault().country`) rendered dynamically via `CrisisSupportCard` with direct dial capabilities.
+- **Streaming & Retry:** SSE message streaming with idempotent `requestId` fallback.
+- **Conversation History:** Categorized filtering including "Wellness", "Planner", and "Voice" transcripts.
 
-### F. Planner & Journal Modules (`feature/planner` & `feature/journal`)
-- **UI Features & Buttons:**
-  - **Task Checkboxes/Buttons:** Toggles task status (e.g., To Do, In Progress, Done).
-  - **"Add Task" / "New Entry" Buttons:** Open inputs for new tasks or journal entries.
-- **UX Experience & Flows:**
-  - **Optimistic UI:** When checking off a task, the UI updates immediately, providing instant gratification and a sense of accomplishment. Background sync handles the database update silently.
-  - **Cathartic Output:** The Journal provides an uninterrupted, distraction-free text area suitable for long-form reflection, making the journaling process feel therapeutic.
+### F. AI Voice Assistant (`feature/voice`)
+- **On-Device Stream & Remote Inference:** Powered by LiveKit WebRTC and MindBridge AI Service voice agent.
+- **Consent & Permissions:** One-time consent dialog ("AI voice assistant, transcribed") and runtime `RECORD_AUDIO` permission request.
+- **VoiceOrb Component:** Pulsing visual status indicator with live captions rendered via `MarkdownText`.
+- **Access Points:** Accessible via Study Planner top bar and global bottom navigation.
 
 ---
-*Note: This documentation reflects UI/UX Phase One. As new Compose elements are added or spacing parameters tweaked, please update the `CalmWeekSpacing` and this reference document accordingly.*
+*Last updated: Phase 6 Master Prompt Execution.*

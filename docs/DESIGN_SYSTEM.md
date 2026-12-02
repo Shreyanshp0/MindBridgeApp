@@ -72,6 +72,11 @@ CalmWeek combines four design principles:
 - **Section Spacing:** `40.dp`
 - **Major Section Spacing:** `48.dp`
 
+### Layout & Spacing Rules
+1. **Screen horizontal padding:** `MaterialTheme.spacing.medium` (`16.dp`) everywhere.
+2. **Padding inside cards:** `MaterialTheme.spacing.medium` (`16.dp`).
+3. **Gap between sections:** `MaterialTheme.spacing.large` (`24.dp`).
+
 ### Shape Tokens (`CalmWeekShapesTokens`)
 - **Small:** `RoundedCornerShape(8.dp)`
 - **Medium:** `RoundedCornerShape(12.dp)`

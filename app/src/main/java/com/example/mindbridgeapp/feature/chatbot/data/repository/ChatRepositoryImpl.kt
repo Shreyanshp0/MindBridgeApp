@@ -133,7 +133,7 @@ class ChatRepositoryImpl @Inject constructor(
                         conversationId = conversationId,
                         userId = userId,
                         role = MessageRole.ASSISTANT.value,
-                        content = AISafetyEngine.getCrisisResponse(),
+                        content = AISafetyEngine.getFallbackCrisisResponseText(),
                         createdAt = System.currentTimeMillis()
                     )
                     chatDao.insertMessage(crisisMsg)
@@ -207,7 +207,7 @@ class ChatRepositoryImpl @Inject constructor(
                     )
                 }
 
-                val body = apiResponse.body()!!
+                val body = apiResponse.body() ?: return@withContext Result.Error(message = "CalmWeek AI returned an empty response.")
                 val assistantContent = body.message.content
                 if (assistantContent.isBlank()) {
                     return@withContext Result.Error(message = "CalmWeek AI returned an empty response.")

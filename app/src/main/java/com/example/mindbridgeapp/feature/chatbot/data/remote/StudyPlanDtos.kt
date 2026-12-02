@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 data class GeneratePlanRequest(
     val studentRequirements: String,
     val existingSubjects: List<SubjectSummaryDto>,
-    val availabilityContext: String
+    val availabilityContext: String,
+    val timezone: String = java.util.TimeZone.getDefault().id
 )
 
 @Serializable

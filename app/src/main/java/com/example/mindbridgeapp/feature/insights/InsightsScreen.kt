@@ -69,23 +69,20 @@ fun InsightsRoute(
     modifier: Modifier = Modifier,
     onNavigateToCalmCorner: () -> Unit = {},
     onNavigateToExamJournal: () -> Unit = {},
-    moodViewModel: MoodViewModel = hiltViewModel(),
-    assessmentViewModel: AssessmentViewModel = hiltViewModel(),
-    plannerViewModel: PlannerViewModel = hiltViewModel(),
-    studyTimerViewModel: StudyTimerViewModel = hiltViewModel()
+    viewModel: InsightsViewModel = hiltViewModel()
 ) {
-    val moodState by moodViewModel.dashboardState.collectAsStateWithLifecycle()
-    val latestAssessment by assessmentViewModel.latestAssessment.collectAsStateWithLifecycle()
-    val assessmentHistory by assessmentViewModel.assessmentHistory.collectAsStateWithLifecycle()
-    val todayTasks by plannerViewModel.tasksForSelectedDate.collectAsStateWithLifecycle()
-    val completedSessions by studyTimerViewModel.completedHistory.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val moodState = DashboardMoodUiState(
+        todayEntry = uiState.latestMood,
+        isLoading = uiState.isLoading
+    )
 
     InsightsScreen(
         moodState = moodState,
-        latestAssessment = latestAssessment,
-        assessmentCount = assessmentHistory.size,
-        todayTasks = todayTasks,
-        completedSessions = completedSessions,
+        latestAssessment = uiState.latestAssessment,
+        assessmentCount = uiState.assessmentCount,
+        todayTasks = uiState.todayTasks,
+        completedSessions = uiState.completedSessions,
         onNavigateToMoodHistory = onNavigateToMoodHistory,
         onNavigateToAssessmentIntro = onNavigateToAssessmentIntro,
         onNavigateToAssessmentHistory = onNavigateToAssessmentHistory,

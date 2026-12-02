@@ -32,15 +32,25 @@ data class SavedCredentials(
  * using Android Keystore (AES-GCM). Never stores raw passwords.
  */
 @Singleton
-class SecureTokenStorage @Inject constructor(
+open class SecureTokenStorage @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
     companion object {
+        const val OFFLINE_LOCAL_SESSION = "offline_local_session"
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         private const val KEY_ALIAS = "mindbridge_auth_token_key"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private val KEY_ENCRYPTED_TOKEN = stringPreferencesKey("secure_encrypted_auth_token")
         private val KEY_ENCRYPTED_CREDENTIALS = stringPreferencesKey("secure_encrypted_credentials")
+    }
+
+    @Volatile
+    private var cachedToken: String? = null
+
+    open fun getTokenSync(): String? = cachedToken
+
+    open fun updateCachedToken(token: String?) {
+        cachedToken = token
     }
 
     private fun getOrCreateKey(): SecretKey {
@@ -84,19 +94,26 @@ class SecureTokenStorage @Inject constructor(
         }
     }
 
-    suspend fun saveToken(token: String) {
+    open suspend fun saveToken(token: String) {
+        cachedToken = token
         val encoded = encrypt(token)
         dataStore.edit { prefs ->
             prefs[KEY_ENCRYPTED_TOKEN] = encoded
         }
     }
 
-    suspend fun getToken(): String? {
-        val encoded = dataStore.data.first()[KEY_ENCRYPTED_TOKEN] ?: return null
-        return decrypt(encoded)
+    open suspend fun getToken(): String? {
+        val encoded = dataStore.data.first()[KEY_ENCRYPTED_TOKEN] ?: run {
+            cachedToken = null
+            return null
+        }
+        val token = decrypt(encoded)
+        cachedToken = token
+        return token
     }
 
-    suspend fun clearToken() {
+    open suspend fun clearToken() {
+        cachedToken = null
         dataStore.edit { prefs ->
             prefs.remove(KEY_ENCRYPTED_TOKEN)
         }

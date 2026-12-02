@@ -19,13 +19,30 @@ interface AIApiService {
 
     @GET("api/v1/ai/conversations")
     suspend fun getConversations(
-        @Query("type") type: String? = null
+        @Query("type") type: String? = null,
+        @Query("before") before: String? = null,
+        @Query("limit") limit: Int? = 20
     ): Response<List<ConversationDto>>
 
     @GET("api/v1/ai/conversations/{conversationId}/messages")
     suspend fun getMessages(
-        @Path("conversationId") conversationId: String
+        @Path("conversationId") conversationId: String,
+        @Query("before") before: String? = null,
+        @Query("limit") limit: Int? = 50
     ): Response<List<ChatMessageDto>>
+
+    @GET("api/v1/ai/insights")
+    suspend fun getAiInsights(): Response<AiInsightsResponse>
+
+    @POST("api/v1/journal/{id}/reflection")
+    suspend fun getJournalReflection(
+        @Path("id") journalId: String
+    ): Response<JournalReflectionResponse>
+
+    @POST("api/v1/ai/summarize")
+    suspend fun summarizeText(
+        @Body request: SummarizeRequest
+    ): Response<SummarizeResponse>
 
     @POST("api/v1/ai/conversations/{conversationId}/messages")
     suspend fun sendMessage(

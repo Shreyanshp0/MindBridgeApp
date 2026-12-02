@@ -282,7 +282,7 @@ fun PlannerDashboardScreen(
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(visibleDates) { date ->
+                        items(visibleDates, key = { it }) { date ->
                             val isSelected = date == selectedDate
                             val isToday = date == today
                             val hasTasks = (taskCountsByDate[date] ?: 0) > 0
@@ -418,7 +418,7 @@ fun PlannerDashboardScreen(
                             )
                         }
 
-                        items(subjects) { subject ->
+                        items(subjects, key = { it.id }) { subject ->
                             FilterChipItem(
                                 name = subject.name,
                                 colorKey = subject.colorKey,
@@ -553,12 +553,12 @@ fun PlannerDashboardScreen(
 @Composable
 private fun FilterChipItem(
     name: String,
-    colorKey: String = "#8B7CF6",
+    colorKey: String = "",
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val color = parseHexColor(colorKey)
+    val color = parseHexColor(colorKey, fallback = MaterialTheme.colorScheme.primary)
 
     Box(
         modifier = modifier
@@ -586,9 +586,10 @@ private fun StudyTaskItem(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val fallbackColor = MaterialTheme.colorScheme.primary
     val isCompleted = task.status == TaskStatus.COMPLETED
     val isAiGenerated = task.source.equals("AI_GENERATED", ignoreCase = true) || task.studyPlanId != null
-    val subjectColor = parseHexColor(task.subjectColorKey ?: "#8B7CF6")
+    val subjectColor = parseHexColor(task.subjectColorKey ?: "", fallback = fallbackColor)
 
     CalmWeekCard(
         onClick = onEditClick,
@@ -684,7 +685,7 @@ private fun StudyTaskItem(
                 Text(
                     text = "Est. ${task.estimatedDurationMinutes} mins ${if (!task.startTime.isNullOrEmpty()) "• Start: ${task.startTime}" else ""}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

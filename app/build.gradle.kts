@@ -18,6 +18,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "API_BASE_URL", "\"https://mindbridgeappbackend.onrender.com/\"")
+        buildConfigField("long", "HTTP_CONNECT_TIMEOUT_SEC", "45L")
+        buildConfigField("long", "HTTP_READ_TIMEOUT_SEC", "90L")
+        buildConfigField("long", "HTTP_WRITE_TIMEOUT_SEC", "45L")
+        buildConfigField("boolean", "VOICE_ENABLED", "true")
+        buildConfigField("long", "VOICE_CONNECT_TIMEOUT_MS", "15000L")
     }
 
     buildTypes {
@@ -31,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -59,6 +67,8 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
+    implementation(libs.okhttp.sse)
+    implementation(libs.livekit.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit.kotlinx.serialization.converter)
 

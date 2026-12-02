@@ -148,7 +148,8 @@ class LearningProfileViewModel @Inject constructor(
             _uiState.value = state.copy(errorMessage = "Choose an answer to continue.")
             return
         }
-        _uiState.value = if (state.currentQuestionIndex == state.definition!!.questions.lastIndex) {
+        val definition = state.definition ?: return
+        _uiState.value = if (state.currentQuestionIndex == definition.questions.lastIndex) {
             state.copy(mode = LearningProfileScreenMode.REVIEW, errorMessage = null)
         } else {
             state.copy(currentQuestionIndex = state.currentQuestionIndex + 1, errorMessage = null)

@@ -53,7 +53,7 @@ class AuthRepositoryImpl @Inject constructor(
         try {
             val response = authApiService.login(LoginRequestDto(email = email.trim(), password = password))
             if (response.isSuccessful && response.body() != null) {
-                val body = response.body()!!
+                val body = response.body() ?: run { emit(AuthResult.Error("Empty response body")); return@flow }
                 val user = User(body.user.id, body.user.fullName, body.user.email)
                 localDataSource.saveActiveSession(user.id, user.fullName, user.email, body.token)
                 syncScheduler.scheduleImmediateSync()
@@ -83,7 +83,7 @@ class AuthRepositoryImpl @Inject constructor(
                 RegisterRequestDto(fullName = fullName.trim(), email = email.trim(), password = password)
             )
             if (response.isSuccessful && response.body() != null) {
-                val body = response.body()!!
+                val body = response.body() ?: run { emit(AuthResult.Error("Empty response body")); return@flow }
                 val user = User(body.user.id, body.user.fullName, body.user.email)
                 localDataSource.saveActiveSession(user.id, user.fullName, user.email, body.token)
                 syncScheduler.scheduleImmediateSync()
@@ -111,7 +111,8 @@ class AuthRepositoryImpl @Inject constructor(
         try {
             val response = authApiService.requestPasswordReset(ResetPasswordRequestDto(email.trim()))
             if (response.isSuccessful && response.body() != null) {
-                emit(AuthResult.Success(response.body()!!.message))
+                val body = response.body() ?: run { emit(AuthResult.Error("Empty response body")); return@flow }
+                emit(AuthResult.Success(body.message))
             } else {
                 emit(AuthResult.Error("Password reset request failed (HTTP ${response.code()})."))
             }

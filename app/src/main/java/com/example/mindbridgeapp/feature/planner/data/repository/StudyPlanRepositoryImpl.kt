@@ -100,7 +100,7 @@ class StudyPlanRepositoryImpl @Inject constructor(
                     )
                 }
 
-                val body = res.body()!!
+                val body = res.body() ?: return@withContext Result.Error(message = "Empty response from server.")
                 val minSessionDate = body.sessions.mapNotNull { it.date.takeIf { d -> d.length >= 10 } }.minOrNull()
                 val shiftDays = if (minSessionDate != null && minSessionDate < today) {
                     computeDaysBetween(minSessionDate, today).coerceAtLeast(0)
