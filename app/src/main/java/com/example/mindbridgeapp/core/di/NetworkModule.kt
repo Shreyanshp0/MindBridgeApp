@@ -35,8 +35,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        secureTokenStorage: SecureTokenStorage,
-        tokenAuthenticator: TokenAuthenticator
+        secureTokenStorage: SecureTokenStorage
     ): OkHttpClient {
         val authInterceptor = Interceptor { chain ->
             val token = secureTokenStorage.getTokenSync()
@@ -52,7 +51,6 @@ object NetworkModule {
 
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
-            .authenticator(tokenAuthenticator)
             .addInterceptor(HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BASIC
             })
@@ -95,9 +93,4 @@ object NetworkModule {
     @Singleton
     fun provideAuthApiService(retrofit: Retrofit): AuthApiService =
         retrofit.create(AuthApiService::class.java)
-
-    @Provides
-    @Singleton
-    fun provideVoiceApiService(retrofit: Retrofit): com.example.mindbridgeapp.feature.voice.data.VoiceApiService =
-        retrofit.create(com.example.mindbridgeapp.feature.voice.data.VoiceApiService::class.java)
 }

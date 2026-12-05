@@ -1,13 +1,17 @@
 package com.example.mindbridgeapp.feature.chatbot.domain.safety
 
 import android.content.Context
-import com.example.mindbridgeapp.R
-import com.example.mindbridgeapp.core.ui.cards.CrisisResource
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.Locale
+
+data class CrisisResource(
+    val name: String,
+    val contact: String,
+    val description: String? = null
+)
 
 object AISafetyEngine {
 
@@ -52,12 +56,6 @@ object AISafetyEngine {
     }
 
     fun getCrisisResources(context: Context, countryCode: String = Locale.getDefault().country): List<CrisisResource> {
-        return try {
-            val inputStream = context.resources.openRawResource(R.raw.crisis_resources)
-            val jsonString = inputStream.bufferedReader().use { it.readText() }
-            parseCrisisResourcesFromJson(jsonString, countryCode)
-        } catch (_: Exception) {
-            emptyList()
-        }
+        return emptyList()
     }
 }

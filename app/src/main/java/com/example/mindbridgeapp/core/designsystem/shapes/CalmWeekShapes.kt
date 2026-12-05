@@ -9,11 +9,11 @@ import androidx.compose.ui.unit.dp
 
 @Immutable
 data class CalmWeekShapesTokens(
-    val small: CornerBasedShape = RoundedCornerShape(8.dp),
-    val medium: CornerBasedShape = RoundedCornerShape(12.dp),
-    val large: CornerBasedShape = RoundedCornerShape(16.dp),
-    val extraLarge: CornerBasedShape = RoundedCornerShape(24.dp),
-    val bentoCard: CornerBasedShape = RoundedCornerShape(20.dp),
+    val small: CornerBasedShape = RoundedCornerShape(6.dp),
+    val medium: CornerBasedShape = RoundedCornerShape(10.dp),
+    val large: CornerBasedShape = RoundedCornerShape(14.dp),
+    val extraLarge: CornerBasedShape = RoundedCornerShape(20.dp),
+    val bentoCard: CornerBasedShape = RoundedCornerShape(16.dp),
     val pill: CornerBasedShape = RoundedCornerShape(50.dp)
 )
 
