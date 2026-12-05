@@ -2,7 +2,13 @@ package com.example.mindbridgeapp.core.navigation
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarToday
@@ -11,7 +17,6 @@ import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
@@ -45,8 +50,8 @@ import com.example.mindbridgeapp.feature.auth.presentation.splash.SplashRoute
 import com.example.mindbridgeapp.feature.chatbot.presentation.chat.ChatRoute
 import com.example.mindbridgeapp.feature.home.HomeRoute
 import com.example.mindbridgeapp.feature.insights.InsightsRoute
-import com.example.mindbridgeapp.feature.learningprofile.presentation.LearningProfileRoute
 import com.example.mindbridgeapp.feature.journal.ExamJournalScreen
+import com.example.mindbridgeapp.feature.learningprofile.presentation.LearningProfileRoute
 import com.example.mindbridgeapp.feature.mood.presentation.history.MoodHistoryRoute
 import com.example.mindbridgeapp.feature.notifications.NotificationsRoute
 import com.example.mindbridgeapp.feature.planner.presentation.aiplanner.AIStudyPlannerRoute
@@ -69,6 +74,13 @@ private val primaryNavItems = listOf(
     PrimaryNavItem(ScreenRoute.Insights.route, "Insights", Icons.Default.Insights)
 )
 
+// Bottom bar is hidden on active conversation (AI Chat) to give full height to chat
+private val bottomBarVisibleRoutes = setOf(
+    ScreenRoute.Home.route,
+    ScreenRoute.PlannerDashboard.route,
+    ScreenRoute.Insights.route
+)
+
 @Composable
 fun CalmWeekNavHost(
     modifier: Modifier = Modifier,
@@ -77,7 +89,7 @@ fun CalmWeekNavHost(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val showBottomBar = primaryNavItems.any { it.route == currentRoute }
+    val showBottomBar = currentRoute in bottomBarVisibleRoutes
 
     val navigateToPrimaryTab: (String) -> Unit = { targetRoute ->
         navController.navigate(targetRoute) {
@@ -135,6 +147,21 @@ fun CalmWeekNavHost(
         NavHost(
             navController = navController,
             startDestination = startDestination,
+            enterTransition = {
+                slideInHorizontally(animationSpec = tween(220)) { it / 12 } +
+                    fadeIn(animationSpec = tween(180))
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(140))
+            },
+            popEnterTransition = {
+                slideInHorizontally(animationSpec = tween(220)) { -it / 12 } +
+                    fadeIn(animationSpec = tween(180))
+            },
+            popExitTransition = {
+                slideOutHorizontally(animationSpec = tween(180)) { it / 12 } +
+                    fadeOut(animationSpec = tween(140))
+            },
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
@@ -231,7 +258,7 @@ fun CalmWeekNavHost(
                 )
             }
 
-            // Primary Tab 3: AI Companion
+            // AI Companion (Dedicated Conversation Interface - Bottom Nav Hidden)
             composable(ScreenRoute.AISupport.route) {
                 ChatRoute(
                     onBackClick = {
@@ -243,7 +270,7 @@ fun CalmWeekNavHost(
                     onOpenPlanner = {
                         navigateToPrimaryTab(ScreenRoute.PlannerDashboard.route)
                     },
-                    showBackButton = false
+                    showBackButton = true
                 )
             }
 
@@ -306,7 +333,7 @@ fun CalmWeekNavHost(
                         navController.navigate(ScreenRoute.LearningProfile.route)
                     },
                     onNavigateToAICompanion = {
-                        navigateToPrimaryTab(ScreenRoute.AISupport.route)
+                        navController.navigate(ScreenRoute.AISupport.route)
                     },
                     onLogoutSuccess = {
                         navController.navigate(ScreenRoute.Login.route) {

@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -232,7 +233,13 @@ private fun HomeDashboardContent(
             if (nextSession != null) {
                 CalmWeekCard(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                    borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                    borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
+                    gradientBrush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f),
+                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
+                        )
+                    )
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

@@ -1,7 +1,5 @@
 package com.example.mindbridgeapp.feature.profile
 
-import com.example.mindbridgeapp.core.designsystem.components.CalmWeekTopAppBar
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,22 +16,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,18 +40,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.mindbridgeapp.core.designsystem.components.CalmWeekTopAppBar
 import com.example.mindbridgeapp.core.sync.SyncState
 import com.example.mindbridgeapp.core.sync.SyncStatusViewModel
 import com.example.mindbridgeapp.core.sync.SyncSummary
 import com.example.mindbridgeapp.core.ui.buttons.CalmWeekOutlinedButton
 import com.example.mindbridgeapp.core.ui.cards.CalmWeekCard
 import com.example.mindbridgeapp.core.ui.feedback.SyncStatusBadge
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import com.example.mindbridgeapp.feature.auth.presentation.AuthViewModel
 import com.example.mindbridgeapp.feature.planner.domain.preferences.TimerPreferences
 import com.example.mindbridgeapp.feature.planner.presentation.session.StudyTimerViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ProfileRoute(
@@ -138,7 +134,10 @@ fun ProfileScreen(
                     SectionLabel("Personal Information")
                     Spacer(modifier = Modifier.height(8.dp))
                     CalmWeekCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .size(52.dp)
@@ -176,7 +175,7 @@ fun ProfileScreen(
                     SectionLabel("Account & Sync")
                     Spacer(modifier = Modifier.height(8.dp))
                     CalmWeekCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -189,16 +188,11 @@ fun ProfileScreen(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = if (isLoggedIn) "Authenticated offline-first session" else "Not signed in",
+                                        text = if (isLoggedIn) "Authenticated session" else "Not signed in",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                CalmWeekOutlinedButton(
-                                    text = "Learning Profile",
-                                    onClick = onNavigateToLearningProfile,
-                                    icon = Icons.Default.Psychology
-                                )
                                 SyncStatusBadge(summary = syncSummary)
                             }
 
@@ -212,11 +206,26 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
 
-                            CalmWeekOutlinedButton(
-                                text = if (syncSummary.state == SyncState.SYNCING) "Syncing..." else "Sync Now",
-                                enabled = syncSummary.isOnline && syncSummary.state != SyncState.SYNCING,
-                                onClick = onSyncNow
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                CalmWeekOutlinedButton(
+                                    text = "Learning Profile",
+                                    onClick = onNavigateToLearningProfile,
+                                    icon = Icons.Default.Psychology,
+                                    modifier = Modifier.weight(1f),
+                                    fullWidth = false
+                                )
+                                CalmWeekOutlinedButton(
+                                    text = if (syncSummary.state == SyncState.SYNCING) "Syncing..." else "Sync Now",
+                                    enabled = syncSummary.isOnline && syncSummary.state != SyncState.SYNCING,
+                                    onClick = onSyncNow,
+                                    icon = Icons.Default.Refresh,
+                                    modifier = Modifier.weight(1f),
+                                    fullWidth = false
+                                )
+                            }
                         }
                     }
                 }
@@ -226,7 +235,7 @@ fun ProfileScreen(
                     SectionLabel("Notification Preferences")
                     Spacer(modifier = Modifier.height(8.dp))
                     CalmWeekCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -249,7 +258,7 @@ fun ProfileScreen(
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "Play notification sound when study or break ends",
+                                            text = "Play sound when study ends",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -275,7 +284,7 @@ fun ProfileScreen(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = "Vibrate when a study session or break completes",
+                                        text = "Vibrate when a session completes",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -291,12 +300,12 @@ fun ProfileScreen(
                     }
                 }
 
-                // 4. Preferences
+                // 4. Timer Preferences
                 item {
-                    SectionLabel("Preferences")
+                    SectionLabel("Timer Preferences")
                     Spacer(modifier = Modifier.height(8.dp))
                     CalmWeekCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -324,7 +333,8 @@ fun ProfileScreen(
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = "Default Focus / Short Break",
@@ -347,7 +357,7 @@ fun ProfileScreen(
                     SectionLabel("Support")
                     Spacer(modifier = Modifier.height(8.dp))
                     CalmWeekCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(
                                 text = "Need immediate crisis support? Reach out to your local emergency services or mental health helpline.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -358,7 +368,7 @@ fun ProfileScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 CalmWeekOutlinedButton(
-                                    text = "AI Companion",
+                                    text = "AI Chat",
                                     onClick = onNavigateToAICompanion,
                                     icon = Icons.Default.SupportAgent,
                                     modifier = Modifier.weight(1f),
@@ -376,7 +386,7 @@ fun ProfileScreen(
                     }
                 }
 
-                // 6. Security & Account
+                // 6. Security & Credentials
                 if (hasSavedCredentials) {
                     item {
                         SectionLabel("Saved Credentials")
@@ -384,13 +394,14 @@ fun ProfileScreen(
                         CalmWeekCard {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
-                                    text = "Your login credentials are encrypted on this device for quicker and offline sign-in.",
+                                    text = "Your login credentials are encrypted on this device for quicker offline sign-in.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 CalmWeekOutlinedButton(
                                     text = "Forget Saved Credentials",
-                                    onClick = onForgetSavedCredentials
+                                    onClick = onForgetSavedCredentials,
+                                    fullWidth = true
                                 )
                             }
                         }
@@ -403,9 +414,10 @@ fun ProfileScreen(
                     CalmWeekOutlinedButton(
                         text = "Log Out",
                         onClick = onLogoutClick,
-                        icon = Icons.AutoMirrored.Filled.Logout
+                        icon = Icons.AutoMirrored.Filled.Logout,
+                        fullWidth = true
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
@@ -422,4 +434,3 @@ private fun SectionLabel(text: String) {
         modifier = Modifier.semantics { heading() }
     )
 }
-

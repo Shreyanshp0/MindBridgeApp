@@ -1,14 +1,8 @@
 package com.example.mindbridgeapp.feature.chatbot.presentation.chat
 
-import com.example.mindbridgeapp.core.designsystem.components.CalmWeekTopAppBar
-import com.example.mindbridgeapp.core.designsystem.components.CalmWeekTopBarAction
-import com.example.mindbridgeapp.core.ui.text.MarkdownText
-import com.example.mindbridgeapp.feature.planner.data.parser.StudyPlanParseResult
-import com.example.mindbridgeapp.feature.planner.data.parser.StudyPlanParser
-import com.example.mindbridgeapp.feature.planner.domain.model.ProposedStudySession
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,39 +12,41 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.exclude
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,39 +64,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mindbridgeapp.core.sync.SyncStatusViewModel
-import com.example.mindbridgeapp.core.sync.SyncSummary
+import com.example.mindbridgeapp.core.designsystem.components.CalmWeekTopAppBar
+import com.example.mindbridgeapp.core.designsystem.components.CalmWeekTopBarAction
 import com.example.mindbridgeapp.core.ui.feedback.CalmWeekErrorState
-import com.example.mindbridgeapp.core.ui.feedback.SyncStatusBadge
-import com.example.mindbridgeapp.core.ui.inputs.CalmWeekTextField
+import com.example.mindbridgeapp.core.ui.text.MarkdownText
 import com.example.mindbridgeapp.feature.chatbot.domain.model.ChatMessage
 import com.example.mindbridgeapp.feature.chatbot.domain.model.Conversation
 import com.example.mindbridgeapp.feature.chatbot.domain.model.MessageRole
 import com.example.mindbridgeapp.feature.chatbot.presentation.ChatViewModel
+import com.example.mindbridgeapp.feature.planner.data.parser.StudyPlanParseResult
+import com.example.mindbridgeapp.feature.planner.data.parser.StudyPlanParser
 import com.example.mindbridgeapp.feature.planner.domain.model.GeneratedStudyPlan
+import com.example.mindbridgeapp.feature.planner.domain.model.ProposedStudySession
 import com.example.mindbridgeapp.feature.planner.presentation.studyplan.StudyPlanPreviewCard
 import com.example.mindbridgeapp.feature.planner.presentation.studyplan.StudyPlanPreviewViewModel
-import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-val defaultSuggestedPrompts = listOf(
-    "Create a study plan for my upcoming exams.",
-    "I'm feeling overwhelmed by my syllabus.",
-    "I am scared of failing my upcoming exam.",
-    "I cannot concentrate while studying.",
-    "I have too little time left for preparation.",
-    "I feel guilty whenever I take a break.",
-    "Help me calm down before my exam.",
-    "I had a bad study day."
-)
 
 private enum class CompanionMode(val label: String, val prompts: List<String>) {
     EXAM_STRESS(
@@ -224,36 +214,62 @@ fun ChatScreen(
     Scaffold(
         topBar = {
             CalmWeekTopAppBar(
-                title = "CalmWeek AI",
-                subtitle = "Your supportive wellness companion",
-                onNavigateBack = if (showBackButton) onBackClick else null,
+                title = "MindBridge AI",
+                subtitle = if (isOnline) "Active" else "Offline",
+                navigationIcon = if (showBackButton) {
+                    {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onBackClick) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                } else null,
                 actions = {
-                    CalmWeekTopBarAction(
-                        icon = Icons.Default.Add,
-                        contentDescription = "New Chat",
-                        onClick = onStartNewChat
-                    )
-                    CalmWeekTopBarAction(
-                        icon = Icons.AutoMirrored.Filled.List,
-                        contentDescription = "Chat History",
-                        onClick = { showHistorySheet = true }
-                    )
-                    CalmWeekTopBarAction(
-                        icon = Icons.Default.Tune,
-                        contentDescription = "Context Settings",
-                        onClick = { showSettingsSheet = true }
-                    )
+                    IconButton(onClick = { showHistorySheet = true }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.List,
+                            contentDescription = "Chat History",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    IconButton(onClick = { showSettingsSheet = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = "Context Settings",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             )
         },
         bottomBar = {
+            // Instagram-Style Integrated Pill Composer
             Surface(
-                tonalElevation = 2.dp,
+                tonalElevation = 3.dp,
                 color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars))
+                    .navigationBarsPadding()
             ) {
                 Row(
                     modifier = Modifier
@@ -261,45 +277,84 @@ fun ChatScreen(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CalmWeekTextField(
-                        value = inputText,
-                        onValueChange = { inputText = it },
-                        label = "",
-                        placeholder = "Ask anything or share how you're feeling...",
-                        modifier = Modifier.weight(1f),
-                        singleLine = false
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    IconButton(
-                        onClick = {
-                            if (inputText.isNotBlank() && !uiState.isSending) {
-                                onSendMessage(inputText.trim())
-                                inputText = ""
-                            }
-                        },
-                        enabled = inputText.isNotBlank() && !uiState.isSending,
+                    Box(
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (inputText.isNotBlank() && !uiState.isSending) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.surfaceVariant
+                            .weight(1f)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(26.dp)
                             )
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
-                        if (uiState.isSending) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Send",
-                                tint = if (inputText.isNotBlank()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                if (inputText.isEmpty()) {
+                                    Text(
+                                        text = "Message MindBridge AI...",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                    )
+                                }
+                                BasicTextField(
+                                    value = inputText,
+                                    onValueChange = { inputText = it },
+                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    ),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    maxLines = 4,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
+                                    keyboardActions = KeyboardActions(
+                                        onSend = {
+                                            if (inputText.isNotBlank() && !uiState.isSending) {
+                                                onSendMessage(inputText.trim())
+                                                inputText = ""
+                                            }
+                                        }
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            IconButton(
+                                onClick = {
+                                    if (inputText.isNotBlank() && !uiState.isSending) {
+                                        onSendMessage(inputText.trim())
+                                        inputText = ""
+                                    }
+                                },
+                                enabled = inputText.isNotBlank() && !uiState.isSending,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (inputText.isNotBlank() && !uiState.isSending) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                    )
+                            ) {
+                                if (uiState.isSending) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.Send,
+                                        contentDescription = "Send",
+                                        tint = if (inputText.isNotBlank()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -319,10 +374,10 @@ fun ChatScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = "Offline mode: saved conversations and local study plans remain available; remote AI requires connectivity.",
+                            text = "Offline mode: local study plans active; AI responses paused.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -339,8 +394,8 @@ fun ChatScreen(
                     FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -356,7 +411,7 @@ fun ChatScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(MaterialTheme.colorScheme.primaryContainer)
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = label,
@@ -382,7 +437,7 @@ fun ChatScreen(
                 }
 
                 if (messages.isEmpty() && !uiState.isSending) {
-                    // Welcome View
+                    // Welcome / Mode Selection State
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -466,7 +521,7 @@ fun ChatScreen(
                         }
                     }
                 } else {
-                    // Chat Messages List
+                    // Chat Messages Feed
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -601,8 +656,8 @@ private fun ChatMessageBubble(
     modifier: Modifier = Modifier
 ) {
     val isUser = message.role == MessageRole.USER
-    val bubbleColor = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    val textColor = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val bubbleColor = if (isUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+    val textColor = if (isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     val dateStr = SimpleDateFormat("HH:mm", Locale.US).format(Date(message.createdAt))
 
     Row(
@@ -614,10 +669,10 @@ private fun ChatMessageBubble(
                 .fillMaxWidth(0.82f)
                 .clip(
                     RoundedCornerShape(
-                        topStart = 16.dp,
-                        topEnd = 16.dp,
-                        bottomStart = if (isUser) 16.dp else 4.dp,
-                        bottomEnd = if (isUser) 4.dp else 16.dp
+                        topStart = 18.dp,
+                        topEnd = 18.dp,
+                        bottomStart = if (isUser) 18.dp else 4.dp,
+                        bottomEnd = if (isUser) 4.dp else 18.dp
                     )
                 )
                 .background(bubbleColor)
@@ -644,7 +699,7 @@ private fun ChatMessageBubble(
                 Text(
                     text = dateStr,
                     style = MaterialTheme.typography.labelSmall,
-                    color = textColor.copy(alpha = 0.6f),
+                    color = textColor.copy(alpha = 0.65f),
                     modifier = Modifier.align(Alignment.End)
                 )
             }
@@ -660,13 +715,13 @@ private fun TypingIndicatorBubble() {
     ) {
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "CalmWeek AI is thinking...",
+                    text = "MindBridge AI is thinking...",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -32,19 +32,21 @@ val MaterialTheme.shapesTokens: CalmWeekShapesTokens
     @Composable
     get() = LocalCalmWeekShapes.current
 
+val MaterialTheme.extendedColors: ExtendedColors
+    @Composable
+    get() = LocalExtendedColors.current
+
 val LightColorScheme = lightColorScheme(
     primary = ColorTokens.PrimaryLight,
-    onPrimary = ColorTokens.SurfaceLight,
+    onPrimary = Color.White,
     primaryContainer = ColorTokens.PrimaryLightVariant,
     onPrimaryContainer = ColorTokens.PrimaryDarkLight,
     secondary = ColorTokens.SecondaryLight,
-    onSecondary = ColorTokens.TextPrimaryLight,
+    onSecondary = Color.White,
     secondaryContainer = ColorTokens.SecondaryLightVariant,
     onSecondaryContainer = ColorTokens.TextPrimaryLight,
-    tertiary = ColorTokens.SecondaryLight,
-    onTertiary = ColorTokens.TextPrimaryLight,
-    tertiaryContainer = ColorTokens.SecondaryLightVariant,
-    onTertiaryContainer = ColorTokens.TextPrimaryLight,
+    tertiary = ColorTokens.MutedPurple,
+    onTertiary = Color.White,
     background = ColorTokens.BackgroundLight,
     onBackground = ColorTokens.TextPrimaryLight,
     surface = ColorTokens.SurfaceLight,
@@ -64,24 +66,22 @@ val LightColorScheme = lightColorScheme(
     surfaceContainerHigh = ColorTokens.SurfaceVariantLight,
     surfaceContainerHighest = ColorTokens.SurfaceVariantLight,
     error = ColorTokens.ErrorLight,
-    onError = ColorTokens.SurfaceLight,
-    errorContainer = Color(0xFFFDE8E8),
+    onError = Color.White,
+    errorContainer = Color(0xFFFEE2E2),
     onErrorContainer = ColorTokens.ErrorLight
 )
 
 val DarkColorScheme = darkColorScheme(
     primary = ColorTokens.PrimaryDark,
-    onPrimary = ColorTokens.BackgroundDark,
-    primaryContainer = ColorTokens.SurfaceVariantDark,
+    onPrimary = Color.White,
+    primaryContainer = ColorTokens.SurfaceElevatedDark,
     onPrimaryContainer = ColorTokens.TextPrimaryDark,
     secondary = ColorTokens.SecondaryDark,
     onSecondary = ColorTokens.BackgroundDark,
     secondaryContainer = ColorTokens.SurfaceVariantDark,
     onSecondaryContainer = ColorTokens.TextPrimaryDark,
-    tertiary = ColorTokens.SecondaryDark,
-    onTertiary = ColorTokens.BackgroundDark,
-    tertiaryContainer = ColorTokens.SurfaceVariantDark,
-    onTertiaryContainer = ColorTokens.TextPrimaryDark,
+    tertiary = ColorTokens.MutedPurple,
+    onTertiary = Color.White,
     background = ColorTokens.BackgroundDark,
     onBackground = ColorTokens.TextPrimaryDark,
     surface = ColorTokens.SurfaceDark,
@@ -97,12 +97,12 @@ val DarkColorScheme = darkColorScheme(
     scrim = Color(0xFF000000),
     surfaceContainerLowest = ColorTokens.BackgroundDark,
     surfaceContainerLow = ColorTokens.SurfaceDark,
-    surfaceContainer = ColorTokens.SurfaceDark,
-    surfaceContainerHigh = ColorTokens.SurfaceVariantDark,
-    surfaceContainerHighest = ColorTokens.SurfaceVariantDark,
+    surfaceContainer = ColorTokens.SurfaceVariantDark,
+    surfaceContainerHigh = ColorTokens.SurfaceElevatedDark,
+    surfaceContainerHighest = ColorTokens.SurfaceElevatedDark,
     error = ColorTokens.ErrorDark,
-    onError = ColorTokens.BackgroundDark,
-    errorContainer = Color(0xFF410E0B),
+    onError = Color.White,
+    errorContainer = Color(0xFF7F1D1D),
     onErrorContainer = ColorTokens.ErrorDark
 )
 
@@ -120,7 +120,8 @@ fun CalmWeekTheme(
             stressHigh = ColorTokens.StressHighDark,
             border = ColorTokens.BorderDark,
             success = ColorTokens.SuccessDark,
-            warning = ColorTokens.WarningDark
+            warning = ColorTokens.WarningDark,
+            elevatedSurface = ColorTokens.SurfaceElevatedDark
         )
     } else {
         ExtendedColors(
@@ -130,7 +131,8 @@ fun CalmWeekTheme(
             stressHigh = ColorTokens.StressHigh,
             border = ColorTokens.BorderLight,
             success = ColorTokens.SuccessLight,
-            warning = ColorTokens.WarningLight
+            warning = ColorTokens.WarningLight,
+            elevatedSurface = ColorTokens.SurfaceVariantLight
         )
     }
 
